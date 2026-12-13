@@ -18,16 +18,30 @@ public class MoviesController : ControllerBase
     }
 
     // GET: api/movies
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Movie>>> GetAll()
-    {
-        var sql = "SELECT * FROM Movies";
+[HttpGet]
+public async Task<ActionResult<IEnumerable<Movie>>> GetAll()
+{
+    var sql = """
+        SELECT
+            m.*,
+            (
+                SELECT CAST(
+                    AVG(CAST(cr.Rating AS decimal(10, 2)))
+                    AS decimal(4, 2)
+                )
+                FROM CriticReviews cr
+                WHERE cr.MovieId = m.Id
+                    AND cr.IsPublished = 1
+            ) AS AverageCriticScore
+        FROM Movies m
+        ORDER BY m.TheaterReleaseDate DESC
+        """;
 
-        var movies =
-            await _db.QueryAsync<Movie>(sql);
+    var movies =
+        await _db.QueryAsync<Movie>(sql);
 
-        return Ok(movies);
-    }
+    return Ok(movies);
+}
 
     // GET: api/movies/2
     [HttpGet("{id:int}")]

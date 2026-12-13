@@ -17,4 +17,7 @@ public class Movie
     public DateTime TheaterReleaseDate { get; set; }
 
     public string ImageUrl { get; set; } = string.Empty;
+
+    // Average rating from published critic reviews.
+    public decimal? AverageCriticScore { get; set; }
 }
